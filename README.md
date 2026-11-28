@@ -122,6 +122,7 @@ The types below reflect the pandas representation reported in HW1. During Spark 
 gas_price_and_taxi_trips/
 ├── README.md
 └── import_gas_taxi.ipynb
+└── requirements.txt
 
 1. `01_import_gas_taxi.ipynb`:  Loads the NYC Yellow Taxi trip records and the weekly NY gasoline price CSV from Google Cloud Storage into Spark and inspects their schemas. |
 
