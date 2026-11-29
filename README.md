@@ -11,7 +11,7 @@
 
 ## Problem Statement
 
-This project will examine how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We plan to use Apache Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze changes in trip volume, distance, duration, fares, and cost per mile.
+This project will examine how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We plan to use Apache Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze how changes in gas price are assoicated with trip volume, distance, duration, fares, and cost per mile.
 
 Our research questions are:
 
@@ -25,9 +25,7 @@ The analysis will describe associations. Establishing that gasoline prices cause
 
 ## Project Status and Scope
 
-The notebooks have not been created yet. The repository structure and execution sequence below describe the proposed implementation; preprocessing, joins, and analysis are planned work.
-
-**October 2025 through October 2026**, inclusive. As checked on November 20, 2026, the [TLC download page](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) lists 2026 files through September. October 2026 remains part of the intended scope, subject to publication. The final downloaded month range and corresponding record counts will be documented when ingestion is complete.
+Not all notebooks have not been created yet. The repository structure and execution sequence below describe the proposed implementation; preprocessing, joins, and analysis are planned work.
 
 ## Data Sources with URLs
 
@@ -41,15 +39,16 @@ For taxi data, expand the relevant year under **Trip Record Data Download Links*
 ## Data Description
 
 ### Yellow Taxi Trip Records
+Twelve months of taxi trip records have been downloaded for the time period **October 2025 through September 2026**.
 
-Each row represents an individual taxi trip. The dataset includes pickup and drop-off timestamps, pickup and drop-off taxi zone IDs, trip distance, passenger count, payment type, fare, tips, taxes, tolls, and surcharges. Monthly downloads are provided in Parquet format. See the [TLC source page](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
+In the taxi data, each row represents an individual taxi trip. The dataset includes pickup and drop-off timestamps, pickup and drop-off taxi zone IDs, trip distance, passenger count, payment type, fare, tips, taxes, tolls, and surcharges. Monthly downloads are provided in Parquet format. See the [TLC source page](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
 
 The HW1 contract reports the following for the **March 2026 sample**:
 
 - **Records:** 3,952,451
 - **Reported file size:** approximately 80 MB
 
-These figures come from HW1 and have not been independently remeasured. They describe the sample, rather than the entire planned monthly collection. The reported file size should not be treated as a verified uncompressed size.
+In the next iteration of this project, we will report number of records and file size for the remaining 11 months. 
 
 ### Weekly Gasoline Prices
 
@@ -65,8 +64,6 @@ The analysis will filter the gasoline data to the weeks needed for the selected 
 ## Schema
 
 ### Taxi Input Schema
-
-Actual input schemas will be inspected and reconciled across monthly files during ingestion.
 
 | Column | Reported data type |
 | --- | --- |
@@ -93,7 +90,7 @@ Actual input schemas will be inspected and reconciled across monthly files durin
 
 ### Gasoline Input Schema
 
-The types below reflect the pandas representation reported in HW1. During Spark ingestion, `Date` will be parsed and cast to a date for joining, and price columns will be cast to numeric types.
+During Spark ingestion, `Date` will be parsed and cast to a date for joining, and price columns will be cast to numeric types.
 
 | Column Name                    | Data Type         |
 |--------------------------------|-------------------|
@@ -124,6 +121,6 @@ gas_price_and_taxi_trips/
 └── import_gas_taxi.ipynb
 └── requirements.txt
 
-1. `01_import_gas_taxi.ipynb`:  Loads the NYC Yellow Taxi trip records and the weekly NY gasoline price CSV from Google Cloud Storage into Spark and inspects their schemas. |
+1. `01_import_gas_taxi.ipynb`:  Loads the NYC Yellow Taxi trip records for October 2025 and the weekly NY gasoline price CSV from Google Cloud Storage, converts the files into RDDs, and saves the files, now as RDDs, to Google Cloud Storage. |
 
 ```
