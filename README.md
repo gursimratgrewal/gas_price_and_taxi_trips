@@ -5,7 +5,7 @@
 | Team member | Responsibilities |
 | --- | --- |
 | Esteban Castro | Define research questions and identify Spark operations for the analysis. |
-| Brian Rice | Coordinate the project, organize meetings, and compare analysis approaches and cloud costs. |
+| Brian Rice | Coordinate the project, organize meetings, assist/fix git issues and compare analysis approaches and cloud costs. |
 | Seth Prisament | Obtain and inspect taxi data, upload it to Google Cloud Storage, and collaborate on preprocessing and joins. |
 | Gursimrat Grewal | Obtain and inspect gasoline price data, upload it to Google Cloud Storage, and collaborate on preprocessing and joins. |
 
