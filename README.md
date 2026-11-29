@@ -11,7 +11,7 @@
 
 ## Problem Statement
 
-This project will examine how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We plan to use Apache Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze how changes in gas price are assoicated with trip volume, distance, duration, fares, and cost per mile.
+This project will examine how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We plan to use Apache Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze how changes in gas price are associated with trip volume, distance, duration, fares, and cost per mile.
 
 Our research questions are:
 
