@@ -11,7 +11,7 @@
 
 ## Problem Statement
 
-This project will examine how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We plan to use Apache Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze how changes in gas price are associated with trip volume, distance, duration, fares, and cost per mile.
+This project examines how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We use Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze how changes in gas price are associated with trip volume, distance, duration, fares, and cost per mile.
 
 Our research questions are:
 
@@ -20,7 +20,7 @@ Our research questions are:
 3. Are higher gasoline prices associated with higher trip costs or costs per mile?
 4. How do estimated fuel costs vary across gasoline price periods?
 
-The analysis will describe associations. Establishing that gasoline prices cause changes in taxi activity would require additional evidence and controls. Fuel costs will be estimates based on an explicitly stated fuel-efficiency assumption, because the supplied trip schema does not contain fuel consumption.
+The analysis describes associations. Establishing that gasoline prices cause changes in taxi activity requires additional evidence and controls. Fuel costs are estimates based on an explicitly stated fuel-efficiency assumption, because the supplied trip schema does not contain fuel consumption.
 
 ## Data Sources with URLs
 
@@ -54,14 +54,12 @@ The dataset consists of 12 monthly Parquet files covering October 2025 through S
 
 ### Weekly Gasoline Prices
 
-Each row contains a weekly date and average gasoline prices for regions across New York State. This project will use **`Date`** and **`New York City Average ($/gal)`**. The source identifies dates by the Monday of each week and reports prices in dollars per gallon. See the [NY Open Data dataset](https://data.ny.gov/Energy-Environment/Gasoline-Retail-Prices-Weekly-Average-by-Region-Be/nqur-w4p7).
-
-The HW1 contract reports:
+Each row contains a weekly date and average gasoline prices for regions across New York State. This project uses **`Date`** and **`New York City Average ($/gal)`**. The source identifies dates by the Monday of each week and reports prices in dollars per gallon. See the [NY Open Data dataset](https://data.ny.gov/Energy-Environment/Gasoline-Retail-Prices-Weekly-Average-by-Region-Be/nqur-w4p7).
 
 - **Records in the downloaded snapshot:** 510
 - **Reported file size:** approximately 68 KB
 
-The analysis will filter the gasoline data to the weeks needed for the selected taxi months.
+The analysis filters the gasoline data to the weeks needed for the selected taxi months.
 
 ## Schema
 
@@ -82,7 +80,7 @@ The analysis will filter the gasoline data to the weeks needed for the selected 
 
 ### Gasoline Input Schema
 
-During Spark ingestion, `Date` will be parsed and cast to a date for joining, and price columns will be cast to numeric types.
+During Spark ingestion, `Date` is parsed and cast to a date for joining, and price columns will be cast to numeric types.
 
 | Column Name | Data type | Column Name | Data type |
 | --- | --- | --- | --- |
@@ -105,14 +103,18 @@ gas_price_and_taxi_trips/
 ├── 02_process_gas_taxi.ipynb
 ├── 03_analysis.ipynb
 └── requirements.txt
+```
 
 1. `01_import_gas_taxi.ipynb`: Loads the NYC Yellow Taxi trip records for October 2025 through September 2026 and the weekly NY gasoline price CSV from GCS, converts the datasets into RDDs, and saves them to GCS.
 
 2. `02_process_gas_taxi.ipynb`: Imports the taxi and gasoline RDDs, cleans and filters the data, aggregates taxi trips by week, and calculates weekly trip counts and average trip metrics. Joins the taxi and gasoline RDDs by week and saves the final analysis-ready RDD and column headers to GCS.
 
-3. `03_analysis.ipynb`: 
+3. `03_analysis.ipynb`: The purpose of this notebook is to analyze the weekly analysis RDD created in 02_process_gas_taxi.ipynb and answer the following questions with visualizations
 
-```
+   - How are weekly gasoline prices associated with the number of taxi trips?
+   - Are higher gasoline prices associated with shorter average trip distances?
+   - Are higher gasoline prices associated with higher trip costs or costs per mile?
+   - How do estimated fuel costs vary across gasoline price periods?
 
 ## Run Order
 
