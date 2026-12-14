@@ -1,6 +1,6 @@
 # NYC Yellow Taxi Activity and Weekly Gasoline Prices
 
-## Team Contributions
+## Team Members
 
 | Team member | Project work | Original responsibilities |
 | --- | --- | --- |
@@ -11,7 +11,7 @@
 
 ## Problem Statement
 
-This project uses Apache Spark to join NYC Yellow Taxi Trip Records with weekly NYC gasoline prices. It examines how gasoline prices are associated with weekly trip counts, average trip distance, average fares and total charges, fare per mile, and estimated fuel cost per trip.
+This project will examine how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We plan to use Apache Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze how changes in gas price are associated with trip volume, distance, duration, fares, and cost per mile.
 
 Our research questions are:
 
@@ -20,7 +20,7 @@ Our research questions are:
 3. Are higher gasoline prices associated with higher trip costs or costs per mile?
 4. How do estimated fuel costs vary across gasoline price periods?
 
-The analysis measures associations. It estimates fuel cost per trip from weekly average trip distance and gasoline price, assuming 30 miles per gallon. The trip records contain no fuel consumption measurements.
+The analysis will describe associations. Establishing that gasoline prices cause changes in taxi activity would require additional evidence and controls. Fuel costs will be estimates based on an explicitly stated fuel-efficiency assumption, because the supplied trip schema does not contain fuel consumption.
 
 ## Data Sources with URLs
 
@@ -28,8 +28,6 @@ The analysis measures associations. It estimates fuel cost per trip from weekly 
 | --- | --- | --- | ---: | ---: |
 | Yellow Taxi Trip Records | New York City Taxi and Limousine Commission (TLC) | [TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | 46,494,548 | ~798.93 MB across 12 files |
 | Gasoline Retail Prices Weekly Average by Region: Beginning January 2017 | New York State Energy Research and Development Authority (NYSERDA), via NY Open Data | [Weekly Regional Gasoline Prices](https://data.ny.gov/Energy-Environment/Gasoline-Retail-Prices-Weekly-Average-by-Region-Be/nqur-w4p7) | 510 | ~68 KB |
-
-Taxi totals use the 12 files listed below. Gasoline figures are for the downloaded project CSV snapshot.
 
 For taxi data, expand the relevant year under **Trip Record Data Download Links** and select **Yellow Taxi Trip Records** for each required month. For gasoline prices, export the NY Open Data dataset and retain the dates covering the taxi analysis period, including the Monday that starts the first included week.
 
@@ -39,51 +37,64 @@ For taxi data, expand the relevant year under **Trip Record Data Download Links*
 
 The dataset consists of 12 monthly Parquet files covering October 2025 through September 2026, containing approximately 46.5 million taxi trip records.
 
-| File Name | Rows | Size (MB) | File Name | Rows | Size (MB) |
-| --- | ---: | ---: | --- | ---: | ---: |
-| `yellow_tripdata_2025-10.parquet` | 4,428,699 | 75.27 | `yellow_tripdata_2026-04.parquet` | 3,831,240 | 64.82 |
-| `yellow_tripdata_2025-11.parquet` | 4,181,444 | 71.13 | `yellow_tripdata_2026-05.parquet` | 4,090,836 | 69.70 |
-| `yellow_tripdata_2025-12.parquet` | 4,305,006 | 73.70 | `yellow_tripdata_2026-06.parquet` | 3,837,248 | 65.47 |
-| `yellow_tripdata_2026-01.parquet` | 3,724,889 | 64.17 | `yellow_tripdata_2026-07.parquet` | 3,530,109 | 61.69 |
-| `yellow_tripdata_2026-02.parquet` | 3,399,866 | 58.68 | `yellow_tripdata_2026-08.parquet` | 3,336,716 | 59.04 |
-| `yellow_tripdata_2026-03.parquet` | 3,952,451 | 67.89 | `yellow_tripdata_2026-09.parquet` | 3,876,044 | 67.37 |
+| File Name | Records | File Size (MB) |
+| --- | ---: | ---: |
+| `yellow_tripdata_2025-10.parquet` | 4,428,699 | 75.27 |
+| `yellow_tripdata_2025-11.parquet` | 4,181,444 | 71.13 |
+| `yellow_tripdata_2025-12.parquet` | 4,305,006 | 73.70 |
+| `yellow_tripdata_2026-01.parquet` | 3,724,889 | 64.17 |
+| `yellow_tripdata_2026-02.parquet` | 3,399,866 | 58.68 |
+| `yellow_tripdata_2026-03.parquet` | 3,952,451 | 67.89 |
+| `yellow_tripdata_2026-04.parquet` | 3,831,240 | 64.82 |
+| `yellow_tripdata_2026-05.parquet` | 4,090,836 | 69.70 |
+| `yellow_tripdata_2026-06.parquet` | 3,837,248 | 65.47 |
+| `yellow_tripdata_2026-07.parquet` | 3,530,109 | 61.69 |
+| `yellow_tripdata_2026-08.parquet` | 3,336,716 | 59.04 |
+| `yellow_tripdata_2026-09.parquet` | 3,876,044 | 67.37 |
 
 ### Weekly Gasoline Prices
 
-The source reports weekly regional prices in dollars per gallon. The pipeline uses the Monday date and NYC average price.
+Each row contains a weekly date and average gasoline prices for regions across New York State. This project will use **`Date`** and **`New York City Average ($/gal)`**. The source identifies dates by the Monday of each week and reports prices in dollars per gallon. See the [NY Open Data dataset](https://data.ny.gov/Energy-Environment/Gasoline-Retail-Prices-Weekly-Average-by-Region-Be/nqur-w4p7).
 
-## Data Types
+The HW1 contract reports:
 
-### Taxi Inputs
+- **Records in the downloaded snapshot:** 510
+- **Reported file size:** approximately 68 KB
 
-The project data description reports these Spark types for the source Parquet files. Notebook 02 reads the column names from the Parquet files and converts the selected metric values to Python floats before aggregation.
+The analysis will filter the gasoline data to the weeks needed for the selected taxi months.
 
-| Reported Spark type | Source columns |
-| --- | --- |
-| `timestamp_ntz` | `tpep_pickup_datetime`, `tpep_dropoff_datetime` |
-| `int` | `VendorID`, `PULocationID`, `DOLocationID` |
-| `bigint` (long) | `passenger_count`, `RatecodeID`, `payment_type` |
-| `double` | `trip_distance`, `fare_amount`, `extra`, `mta_tax`, `tip_amount`, `tolls_amount`, `improvement_surcharge`, `total_amount`, `congestion_surcharge`, `Airport_fee`, `cbd_congestion_fee` |
-| `string` | `store_and_fwd_flag` |
+## Schema
 
-### Gasoline Inputs
+### Taxi Input Schema
 
-| CSV column | As read in notebook 01 | After parsing in notebook 02 |
-| --- | --- | --- |
-| `Date` | String in `MM/DD/YYYY` format | Python `datetime.date` |
-| `New York City Average ($/gal)` | String | Python `float` |
+| Column Name | Data type | Column Name | Data type |
+| --- | --- | --- | --- |
+| `VendorID` | integer | `fare_amount` | double |
+| `tpep_pickup_datetime` | timestamp_ntz | `extra` | double |
+| `tpep_dropoff_datetime` | timestamp_ntz | `mta_tax` | double |
+| `passenger_count` | long | `tip_amount` | double |
+| `trip_distance` | double | `tolls_amount` | double |
+| `RatecodeID` | long | `improvement_surcharge` | double |
+| `store_and_fwd_flag` | string | `total_amount` | double |
+| `PULocationID` | integer | `congestion_surcharge` | double |
+| `DOLocationID` | integer | `Airport_fee` | double |
+| `payment_type` | long | `cbd_congestion_fee` | double |
 
-### Weekly Analysis Columns
+### Gasoline Input Schema
 
-Notebook 02 builds the joined RDD and saves it as text. Notebook 03 parses the rows and loads them into pandas.
+During Spark ingestion, `Date` will be parsed and cast to a date for joining, and price columns will be cast to numeric types.
 
-| Column | Joined RDD type | Notebook 03 pandas type |
-| --- | --- | --- |
-| `week_start` | `datetime.date` | Datetime |
-| `trip_count` | `int` | `float64` because the parser casts all numeric fields to floats |
-| `avg_passenger_count`, `avg_trip_distance`, `avg_fare_amount`, `avg_tip_amount`, `avg_total_amount`, `nyc_gas_price` | `float` when present | `float64` |
-| `cost_per_mile`, `est_fuel_cost_per_trip`, `fuel_pct_of_fare` | Computed in notebook 03 | `float64` |
-| `gas_level` | Computed in notebook 03 | Ordered categorical (Low, Medium, High) |
+| Column Name | Data type | Column Name | Data type |
+| --- | --- | --- | --- |
+| Date | Date (MM/DD/YYYY) | Ithaca Average ($/gal) | double |
+| New York State Average ($/gal) | double | Kingston Average ($/gal) | double |
+| Albany Average ($/gal) | double | Nassau Average ($/gal) | double |
+| Batavia Average ($/gal) | double | New York City Average ($/gal) | double |
+| Binghamton Average ($/gal) | double | Rochester Average ($/gal) | double |
+| Buffalo Average ($/gal) | double | Syracuse Average ($/gal) | double |
+| Dutchess Average ($/gal) | double | Utica Average ($/gal) | double |
+| Elmira Average ($/gal) | double | Watertown Average ($/gal) | double |
+| Glens Falls Average ($/gal) | double | White Plains Average ($/gal) | double |
 
 ## Repository Structure
 
@@ -94,6 +105,13 @@ gas_price_and_taxi_trips/
 ├── 02_process_gas_taxi.ipynb
 ├── 03_analysis.ipynb
 └── requirements.txt
+
+1. `01_import_gas_taxi.ipynb`: Loads the NYC Yellow Taxi trip records for October 2025 through September 2026 and the weekly NY gasoline price CSV from GCS, converts the datasets into RDDs, and saves them to GCS.
+
+2. `02_process_gas_taxi.ipynb`: Imports the taxi and gasoline RDDs, cleans and filters the data, aggregates taxi trips by week, and calculates weekly trip counts and average trip metrics. Joins the taxi and gasoline RDDs by week and saves the final analysis-ready RDD and column headers to GCS.
+
+3. `03_analysis.ipynb`: 
+
 ```
 
 ## Run Order
@@ -120,13 +138,3 @@ Notebooks 01 and 02 use Spark's `saveAsTextFile`, which requires new output path
 | Average trip distance | Gas price correlation of −0.77 |
 | Average fare, total charge, and fare per mile | Gas price correlations of +0.39, +0.49, and +0.78, respectively |
 | Estimated fuel cost per trip | $0.66 in low-price weeks and $0.73 in high-price weeks at 30 MPG |
-
-## Checklist Status
-
-| Item | Verified status |
-| --- | --- |
-| Import, process, and analyze | Notebooks 01–03 contain the import, weekly join, and visualizations for all four research questions above. |
-| Weekly row count | The saved analysis shows 53 joined weeks and 51 full weeks after filtering. The checklist target is 52. |
-| Average trip duration | Notebook 02 does not calculate it. |
-| Efficiency testing | Notebook 02 filters before weekly aggregation and uses `groupByKey()`. The notebooks contain no recorded `reduceByKey()` comparison, cache or persistence test, or benchmark explanation. |
-| Cluster setup | The notebook configuration sections are placeholders. Installation of the required packages on the cluster and the cluster specifications are unverified. |
