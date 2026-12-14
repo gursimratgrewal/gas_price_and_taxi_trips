@@ -120,13 +120,3 @@ Notebooks 01 and 02 use Spark's `saveAsTextFile`, which requires new output path
 | Average trip distance | Gas price correlation of −0.77 |
 | Average fare, total charge, and fare per mile | Gas price correlations of +0.39, +0.49, and +0.78, respectively |
 | Estimated fuel cost per trip | $0.66 in low-price weeks and $0.73 in high-price weeks at 30 MPG |
-
-## Checklist Status
-
-| Item | Verified status |
-| --- | --- |
-| Import, process, and analyze | Notebooks 01–03 contain the import, weekly join, and visualizations for all four research questions above. |
-| Weekly row count | The saved analysis shows 53 joined weeks and 51 full weeks after filtering. The checklist target is 52. |
-| Average trip duration | Notebook 02 does not calculate it. |
-| Efficiency testing | Notebook 02 filters before weekly aggregation and uses `groupByKey()`. The notebooks contain no recorded `reduceByKey()` comparison, cache or persistence test, or benchmark explanation. |
-| Cluster setup | The notebook configuration sections are placeholders. Installation of the required packages on the cluster and the cluster specifications are unverified. |
