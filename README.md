@@ -5,13 +5,13 @@
 | Team member | Responsibilities |
 | --- | --- |
 | Esteban Castro | Define research questions and identify Spark operations for the analysis. |
-| Brian Rice | Coordinate the project, organize meetings, and compare analysis approaches and cloud costs. |
-| Seth Prisament | Obtain and inspect taxi data, upload it to Google Cloud Storage, and collaborate on preprocessing and joins. |
+| Brian Rice | Coordinate the project, organize meetings, assist/fix git issues and compare analysis approaches and cloud costs. |
+| Seth Prisament | Imported, cleaned, and processed taxi and gasoline data, aggregated weekly taxi metrics, and joined the datasets to create an analysis-ready RDD. |
 | Gursimrat Grewal | Obtain and inspect gasoline price data, upload it to Google Cloud Storage, and collaborate on preprocessing and joins. |
 
 ## Problem Statement
 
-This project will examine how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We plan to use Apache Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze changes in trip volume, distance, duration, fares, and cost per mile.
+This project will examine how weekly gasoline prices are associated with yellow taxi activity and trip costs in New York City. We plan to use Apache Spark to combine NYC Yellow Taxi Trip Records with weekly NYC gasoline prices and analyze how changes in gas price are associated with trip volume, distance, duration, fares, and cost per mile.
 
 Our research questions are:
 
@@ -22,12 +22,6 @@ Our research questions are:
 5. How do estimated fuel costs vary across gasoline price periods?
 
 The analysis will describe associations. Establishing that gasoline prices cause changes in taxi activity would require additional evidence and controls. Fuel costs will be estimates based on an explicitly stated fuel-efficiency assumption, because the supplied trip schema does not contain fuel consumption.
-
-## Project Status and Scope
-
-The notebooks have not been created yet. The repository structure and execution sequence below describe the proposed implementation; preprocessing, joins, and analysis are planned work.
-
-**October 2025 through October 2026**, inclusive. As checked on November 20, 2026, the [TLC download page](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) lists 2026 files through September. October 2026 remains part of the intended scope, subject to publication. The final downloaded month range and corresponding record counts will be documented when ingestion is complete.
 
 ## Data Sources with URLs
 
@@ -40,16 +34,25 @@ For taxi data, expand the relevant year under **Trip Record Data Download Links*
 
 ## Data Description
 
-### Yellow Taxi Trip Records
+### NYC Yellow Taxi Data Overview
 
-Each row represents an individual taxi trip. The dataset includes pickup and drop-off timestamps, pickup and drop-off taxi zone IDs, trip distance, passenger count, payment type, fare, tips, taxes, tolls, and surcharges. Monthly downloads are provided in Parquet format. See the [TLC source page](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
+The dataset consists of 12 monthly Parquet files covering October 2025 through September 2026, containing approximately 46.5 million taxi trip records.
 
-The HW1 contract reports the following for the **March 2026 sample**:
+| File Name | Records | File Size (MB) |
+|---|---:|---:|
+| `yellow_tripdata_2025-10.parquet` | 4,428,699 | 75.27 |
+| `yellow_tripdata_2025-11.parquet` | 4,181,444 | 71.13 |
+| `yellow_tripdata_2025-12.parquet` | 4,305,006 | 73.70 |
+| `yellow_tripdata_2026-01.parquet` | 3,724,889 | 64.17 |
+| `yellow_tripdata_2026-02.parquet` | 3,399,866 | 58.68 |
+| `yellow_tripdata_2026-03.parquet` | 3,952,451 | 67.89 |
+| `yellow_tripdata_2026-04.parquet` | 3,831,240 | 64.82 |
+| `yellow_tripdata_2026-05.parquet` | 4,090,836 | 69.70 |
+| `yellow_tripdata_2026-06.parquet` | 3,837,248 | 65.47 |
+| `yellow_tripdata_2026-07.parquet` | 3,530,109 | 61.69 |
+| `yellow_tripdata_2026-08.parquet` | 3,336,716 | 59.04 |
+| `yellow_tripdata_2026-09.parquet` | 3,876,044 | 67.37 |
 
-- **Records:** 3,952,451
-- **Reported file size:** approximately 80 MB
-
-These figures come from HW1 and have not been independently remeasured. They describe the sample, rather than the entire planned monthly collection. The reported file size should not be treated as a verified uncompressed size.
 
 ### Weekly Gasoline Prices
 
@@ -65,8 +68,6 @@ The analysis will filter the gasoline data to the weeks needed for the selected 
 ## Schema
 
 ### Taxi Input Schema
-
-Actual input schemas will be inspected and reconciled across monthly files during ingestion.
 
 | Column | Reported data type |
 | --- | --- |
@@ -93,4 +94,43 @@ Actual input schemas will be inspected and reconciled across monthly files durin
 
 ### Gasoline Input Schema
 
-The types below reflect the pandas representation reported in HW1. During Spark ingestion, `Date` will be parsed and cast to a date for joining, and price columns will be cast to numeric types.
+During Spark ingestion, `Date` will be parsed and cast to a date for joining, and price columns will be cast to numeric types.
+
+| Column Name                    | Data Type         |
+|--------------------------------|-------------------|
+| Date                           | Date (MM/DD/YYYY) |
+| New York State Average ($/gal) | double  |
+| Albany Average ($/gal)         | double  |
+| Batavia Average ($/gal)        | double  |
+| Binghamton Average ($/gal)     | double  |
+| Buffalo Average ($/gal)        | double  |
+| Dutchess Average ($/gal)       | double  |
+| Elmira Average ($/gal)         | double  |
+| Glens Falls Average ($/gal)    | double  |
+| Ithaca Average ($/gal)         | double  |
+| Kingston Average ($/gal)       | double  |
+| Nassau Average ($/gal)         | double  |
+| New York City Average ($/gal)  | double  |
+| Rochester Average ($/gal)      | double  |
+| Syracuse Average ($/gal)       | double  |
+| Utica Average ($/gal)          | double  |
+| Watertown Average ($/gal)      | double  |
+| White Plains Average ($/gal)   | double  |
+
+## Repository Structure
+
+```
+gas_price_and_taxi_trips/
+├── README.md
+├── 01_import_gas_taxi.ipynb
+├── 02_process_gas_taxi.ipynb
+├── 03_analysis.ipynb
+└── requirements.txt
+
+1. `01_import_gas_taxi.ipynb`: Loads the NYC Yellow Taxi trip records for October 2025 through September 2026 and the weekly NY gasoline price CSV from GCS, converts the datasets into RDDs, and saves them to GCS.
+
+2. `02_process_gas_taxi.ipynb`: Imports the taxi and gasoline RDDs, cleans and filters the data, aggregates taxi trips by week, and calculates weekly trip counts and average trip metrics. Joins the taxi and gasoline RDDs by week and saves the final analysis-ready RDD and column headers to GCS.
+
+3. `03_analysis.ipynb`: 
+
+```
